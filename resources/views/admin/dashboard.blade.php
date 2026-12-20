@@ -20,7 +20,7 @@
 @endpush
 
 @section('content')
-    <p class="eyebrow">Admin Dashboard</p>
+    <p class="eyebrow">Administrator Dashboard</p>
     <h1 class="page-title">Welcome, {{ auth()->user()->name }}</h1>
     <p class="page-sub">Overview of all event registrations.</p>
 

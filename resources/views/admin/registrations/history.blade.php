@@ -65,5 +65,5 @@
         @endif
     </div>
 
-    <div class="pager">{{ $registrations->links('pagination::default') }}</div>
+<div class="pager">{{ $registrations->links('pagination::bootstrap-4') }}</div>
 @endsection
