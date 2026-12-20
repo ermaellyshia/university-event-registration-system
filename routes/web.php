@@ -1,29 +1,38 @@
 <?php
 
-namespace Tests\Feature;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\StudentDashboardController;
+use Illuminate\Support\Facades\Route;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
-use App\Models\User;
+// Halaman utama -> ke login (login akan hantar ke dashboard jika sudah log masuk)
+Route::get('/', fn () => redirect()->route('login'));
 
-class Increment2Test extends TestCase
-{
-    use RefreshDatabase;
+// ---------- Increment 1 - FR1: Log in / Log out ----------
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1');   // maksimum 5 cubaan seminit
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-    public function test_tc_i2_01_guest_cannot_access_student_dashboard(): void
-    {
-        $response = $this->get('/student/dashboard');
-        $response->assertRedirect('/login');
-    }
+// ---------- Kawasan Student ----------
+Route::middleware(['auth', 'role:student'])
+    ->prefix('student')
+    ->name('student.')
+    ->group(function () {
+        // Increment 2: dashboard dengan ringkasan pendaftaran
+        Route::get('/dashboard', StudentDashboardController::class)->name('dashboard');
 
-    public function test_tc_i2_02_student_can_view_student_dashboard(): void
-    {
-        $student = User::factory()->create([
-            'username' => 'student_test1',
-            'role' => 'student',
-        ]);
+        // Increment 2: FR2 (create/store), FR4 (edit/update), FR3 (destroy) + senarai (index)
+        Route::resource('registrations', RegistrationController::class)
+            ->except(['show']);
+    });
 
-        $response = $this->actingAs($student)->get('/student/dashboard');
-        $response->assertStatus(200);
-    }
-}
+// ---------- Kawasan Admin ----------
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+    });
