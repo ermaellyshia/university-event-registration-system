@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Registration;
+use App\Models\EventRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,6 +24,21 @@ class Increment3Test extends TestCase
         return User::factory()->create([
             'username' => $username,
             'role' => 'student',
+        ]);
+    }
+
+    private function pendingRegistration(): EventRegistration
+    {
+        $student = $this->createStudent();
+
+        return EventRegistration::create([
+            'user_id' => $student->id,
+            'student_id' => $student->username,
+            'participant_name' => $student->name,
+            'participant_email' => $student->email,
+            'event_name' => 'Campus Run',
+            'registration_date' => today(),
+            'status' => 'Pending',
         ]);
     }
 
@@ -51,49 +66,49 @@ class Increment3Test extends TestCase
 
     public function test_tc_i3_04_admin_can_view_registration_details(): void
     {
-        $admin = $this->createAdmin();
-        $student = $this->createStudent();
-        $registration = Registration::factory()->create([
-            'user_id' => $student->id,
-        ]);
+        $registration = $this->pendingRegistration();
 
-        $response = $this->actingAs($admin)->get("/admin/registrations/{$registration->id}");
-        $response->assertStatus(200);
+        $this->actingAs($this->createAdmin())
+            ->get("/admin/registrations/{$registration->id}")
+            ->assertOk()
+            ->assertSee($registration->event_name);
     }
 
     public function test_tc_i3_05_admin_can_approve_registration(): void
     {
         $admin = $this->createAdmin();
-        $student = $this->createStudent();
-        $registration = Registration::factory()->create([
-            'user_id' => $student->id,
-            'status' => 'pending',
-        ]);
+        $registration = $this->pendingRegistration();
 
-        $response = $this->actingAs($admin)->patch("/admin/registrations/{$registration->id}/approve");
-        $response->assertRedirect();
+        $this->actingAs($admin)
+            ->patch("/admin/registrations/{$registration->id}/approve")
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/admin/registrations');
 
-        $this->assertDatabaseHas('registrations', [
+        $this->assertDatabaseHas('event_registrations', [
             'id' => $registration->id,
-            'status' => 'approved',
+            'status' => 'Approved',
+            'processed_by' => $admin->id,
         ]);
     }
 
     public function test_tc_i3_06_admin_can_reject_registration(): void
     {
         $admin = $this->createAdmin();
-        $student = $this->createStudent();
-        $registration = Registration::factory()->create([
-            'user_id' => $student->id,
-            'status' => 'pending',
-        ]);
+        $registration = $this->pendingRegistration();
+        $reason = 'Event is full.';
 
-        $response = $this->actingAs($admin)->patch("/admin/registrations/{$registration->id}/reject");
-        $response->assertRedirect();
+        $this->actingAs($admin)
+            ->patch("/admin/registrations/{$registration->id}/reject", [
+                'admin_remarks' => $reason,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/admin/registrations');
 
-        $this->assertDatabaseHas('registrations', [
+        $this->assertDatabaseHas('event_registrations', [
             'id' => $registration->id,
-            'status' => 'rejected',
+            'status' => 'Rejected',
+            'processed_by' => $admin->id,
+            'admin_remarks' => $reason,
         ]);
     }
 
