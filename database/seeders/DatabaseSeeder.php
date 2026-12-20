@@ -25,5 +25,8 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('Admin@123'),
             'role' => 'admin',
         ]);
+
+        // Increment 2: data contoh acara untuk dropdown FR2
+        $this->call(EventSeeder::class);
     }
 }
