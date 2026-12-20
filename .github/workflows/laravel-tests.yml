@@ -2,38 +2,38 @@ name: Laravel Tests
 
 on:
   push:
-    branches: [ main, increment-2-registration ]
+    branches: [ main, increment-2-registration, increment-3-approval ]
   pull_request:
-    branches: [ main, increment-2-registration ]
+    branches: [ main, increment-2-registration, increment-3-approval ]
 
 jobs:
   laravel-tests:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.4'
-        extensions: mbstring, dom, fileinfo, sqlite3
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, sqlite3
 
-    - name: Copy .env
-      run: php -r "file_exists('.env') || copy('.env.example', '.env');"
+      - name: Copy .env
+        run: php -r "file_exists('.env') || copy('.env.example', '.env');"
 
-    - name: Install Composer dependencies
-      run: composer update --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --ignore-platform-reqs
+      - name: Install Composer dependencies
+        run: composer update --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --ignore-platform-reqs
 
-    - name: Generate application key
-      run: php artisan key:generate
+      - name: Generate application key
+        run: php artisan key:generate
 
-    - name: Directory permissions
-      run: chmod -R 777 storage bootstrap/cache
+      - name: Directory permissions
+        run: chmod -R 777 storage bootstrap/cache
 
-    - name: Run tests (PHPUnit)
-      env:
-        DB_CONNECTION: sqlite
-        DB_DATABASE: ":memory:"
-      run: php artisan test
+      - name: Run tests (PHPUnit)
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+        run: php artisan test
