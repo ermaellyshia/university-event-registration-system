@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
     'registration_date',
     'status',
     'admin_remarks',
+    'processed_by',
+    'processed_at',
 ])]
 class EventRegistration extends Model
 {
@@ -25,6 +27,7 @@ class EventRegistration extends Model
     {
         return [
             'registration_date' => 'date',
+            'processed_at'      => 'datetime',
         ];
     }
 
@@ -32,5 +35,11 @@ class EventRegistration extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Increment 3: admin yang approve/reject pendaftaran
+    public function processor()
+    {
+        return $this->belongsTo(User::class, 'processed_by');
     }
 }
