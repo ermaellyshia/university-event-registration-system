@@ -1,25 +1,29 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
+namespace Tests\Feature;
 
-// Halaman utama -> ke login (login akan hantar ke dashboard jika sudah log masuk)
-Route::get('/', fn () => redirect()->route('login'));
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+use App\Models\User;
 
-// ---------- FR1: Log in / Log out ----------
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:5,1');   // maksimum 5 cubaan seminit
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+class Increment2Test extends TestCase
+{
+    use RefreshDatabase;
 
-// ---------- Kawasan Student ----------
-Route::middleware(['auth', 'role:student'])->group(function () {
-    Route::view('/student/dashboard', 'student.dashboard')->name('student.dashboard');
-});
+    public function test_tc_i2_01_guest_cannot_access_student_dashboard(): void
+    {
+        $response = $this->get('/student/dashboard');
+        $response->assertRedirect('/login');
+    }
 
-// ---------- Kawasan Admin ----------
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::view('/admin/dashboard', 'admin.dashboard')->name('admin.dashboard');
-});
+    public function test_tc_i2_02_student_can_view_student_dashboard(): void
+    {
+        $student = User::factory()->create([
+            'username' => 'student_test1',
+            'role' => 'student',
+        ]);
+
+        $response = $this->actingAs($student)->get('/student/dashboard');
+        $response->assertStatus(200);
+    }
+}
