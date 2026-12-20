@@ -26,7 +26,5 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
         ]);
 
-        // Increment 2: data contoh acara untuk dropdown FR2
-        $this->call(EventSeeder::class);
     }
 }
