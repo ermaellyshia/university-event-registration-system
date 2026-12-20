@@ -10,20 +10,28 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name' => 'Demo Student One',
-            'username' => 'student1',
-            'email' => 'student1@example.com',
-            'password' => Hash::make('Student@123'),
-            'role' => 'student',
-        ]);
+        User::firstOrCreate(
+            ['username' => 'student1'],
+            [
+                'name' => 'Demo Student One',
+                'email' => 'student1@example.com',
+                'password' => Hash::make('Student@123'),
+                'role' => 'student',
+            ]
+        );
 
-        User::create([
-            'name' => 'Event Administrator',
-            'username' => 'admin1',
-            'email' => 'admin1@example.com',
-            'password' => Hash::make('Admin@123'),
-            'role' => 'admin',
+        User::firstOrCreate(
+            ['username' => 'admin1'],
+            [
+                'name' => 'Event Administrator',
+                'email' => 'admin1@example.com',
+                'password' => Hash::make('Admin@123'),
+                'role' => 'admin',
+            ]
+        );
+
+        $this->call([
+            StudentSeeder::class,
         ]);
     }
 }
