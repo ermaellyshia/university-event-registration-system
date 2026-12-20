@@ -23,19 +23,33 @@ class AuthController extends Controller
     // FR1: Proses login
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $request->validate([
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'login_as' => ['nullable', 'in:student,admin'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $credentials = $request->only('username', 'password');
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
+            // Tab yang dipilih (Student/Admin) mesti sepadan dengan peranan akaun
+            if ($request->filled('login_as') && Auth::user()->role !== $request->input('login_as')) {
+                Auth::logout();
+                $label = $request->input('login_as') === 'admin' ? 'an Admin' : 'a Student';
+
+                return back()
+                    ->withErrors(['username' => "This account is not {$label} account. Please choose the correct tab."])
+                    ->onlyInput('username', 'login_as');
+            }
+
             $request->session()->regenerate();   // elak session fixation
             return $this->redirectByRole();
         }
 
         return back()
             ->withErrors(['username' => 'Invalid username or password.'])
-            ->onlyInput('username');
+            ->onlyInput('username', 'login_as');
     }
 
     // FR1: Logout
