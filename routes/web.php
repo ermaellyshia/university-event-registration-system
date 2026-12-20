@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StudentDashboardController;
 
 // ---------- Increment 1: FR1 Login / Logout ----------
 Route::get('/', fn () => redirect()->route('login'));
@@ -16,7 +17,7 @@ Route::middleware(['auth', 'role:student'])
     ->prefix('student')
     ->name('student.')
     ->group(function () {
-        Route::view('/dashboard', 'student.dashboard')->name('dashboard');
+        Route::get('/dashboard', StudentDashboardController::class)->name('dashboard');
 
         // Increment 2: FR2 (create/store), FR4 (edit/update), FR3 (destroy) + senarai (index)
         Route::resource('registrations', RegistrationController::class)
