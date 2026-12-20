@@ -1,96 +1,89 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Registrations | UniEvent</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f5f7fb; margin: 0; padding: 30px; color: #1f2937; }
-        .container { max-width: 1000px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; font-size: 14px; }
-        .btn-primary { background: #1e3a8a; color: #fff; }
-        .btn-edit { background: #f59e0b; color: #fff; }
-        .btn-delete { background: #dc2626; color: #fff; }
-        .btn-light { background: #e5e7eb; color: #111; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
-        th { background: #eef2ff; }
-        .alert-success { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
-        .alert-error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 6px; margin-bottom: 12px; }
-        .badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
-        .Pending { background: #fef3c7; color: #92400e; }
-        .Approved { background: #dcfce7; color: #166534; }
-        .Rejected { background: #fee2e2; color: #991b1b; }
-        .locked { color: #6b7280; font-size: 13px; }
-    </style>
-</head>
-<body>
-<div class="container">
+@extends('layouts.student')
+
+@section('title', 'My Registrations')
+
+@push('styles')
+<style>
+    .top { display: flex; justify-content: space-between; align-items: flex-end; max-width: 1100px; }
+    .btn-new { background: #3561e0; color: #fff; text-decoration: none; padding: 13px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; box-shadow: 0 6px 16px rgba(53,97,224,.3); margin-bottom: 28px; }
+    .btn-new:hover { background: #2b51c4; }
+    .table-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.06); max-width: 1100px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 16px 20px; }
+    td { padding: 18px 20px; border-top: 1px solid #f1f5f9; font-size: 15px; vertical-align: middle; }
+    .event { font-weight: 700; }
+    .info { color: #64748b; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .badge-Pending  { background: #fef3c7; color: #92400e; }
+    .badge-Approved { background: #dcfce7; color: #166534; }
+    .badge-Rejected { background: #fee2e2; color: #991b1b; }
+    .actions { display: flex; gap: 8px; }
+    .btn-sm { padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; border: none; cursor: pointer; }
+    .btn-edit { background: #eef2ff; color: #3561e0; }
+    .btn-edit:hover { background: #e0e7ff; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-delete:hover { background: #fecaca; }
+    .locked { color: #94a3b8; font-size: 14px; }
+    .empty { padding: 50px; text-align: center; color: #64748b; }
+</style>
+@endpush
+
+@section('content')
     <div class="top">
-        <h2>My Event Registrations</h2>
         <div>
-            <a href="{{ route('student.dashboard') }}" class="btn btn-light">Dashboard</a>
-            <a href="{{ route('student.registrations.create') }}" class="btn btn-primary">+ Register for Event</a>
+            <p class="eyebrow">Student Records</p>
+            <h1 class="page-title">My Registrations</h1>
+            <p class="page-sub">View, update or delete your Pending event registrations.</p>
         </div>
+        <a href="{{ route('student.registrations.create') }}" class="btn-new">+ Register Event</a>
     </div>
 
-    @if (session('status'))
-        <div class="alert-success">{{ session('status') }}</div>
-    @endif
-
     @if ($errors->any())
-        <div class="alert-error">{{ $errors->first() }}</div>
+        <div class="alert alert-error">{{ $errors->first() }}</div>
     @endif
 
-    @if ($registrations->isEmpty())
-        <p>You have not registered for any event yet.</p>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th>Event</th>
-                    <th>Event Date</th>
-                    <th>Participant Name</th>
-                    <th>Email</th>
-                    <th>Registered On</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($registrations as $registration)
+    <div class="table-card">
+        @if ($registrations->isEmpty())
+            <p class="empty">You have not registered for any event yet.</p>
+        @else
+            <table>
+                <thead>
                     <tr>
-                        <td>{{ $registration->event->event_name }}</td>
-                        <td>{{ $registration->event->event_date->format('d M Y, h:i A') }}</td>
-                        <td>{{ $registration->participant_name }}</td>
-                        <td>{{ $registration->participant_email }}</td>
-                        <td>{{ $registration->registration_date->format('d M Y') }}</td>
-                        <td><span class="badge {{ $registration->status }}">{{ $registration->status }}</span></td>
-                        <td>
-                            @if ($registration->status === 'Pending')
-                                <a href="{{ route('student.registrations.edit', $registration) }}" class="btn btn-edit">Edit</a>
-
-                                <form action="{{ route('student.registrations.destroy', $registration) }}" method="POST" style="display:inline"
-                                      onsubmit="return confirm('Delete this registration?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-delete">Delete</button>
-                                </form>
-                            @else
-                                <span class="locked">Locked</span>
-                            @endif
-                        </td>
+                        <th>Event Name</th>
+                        <th>Registration Date</th>
+                        <th>Student ID</th>
+                        <th>Participant Information</th>
+                        <th>Status</th>
+                        <th>Action</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
-
-    <form action="{{ route('logout') }}" method="POST" style="margin-top:20px">
-        @csrf
-        <button type="submit" class="btn btn-light">Log out</button>
-    </form>
-</div>
-</body>
-</html>
+                </thead>
+                <tbody>
+                    @foreach ($registrations as $registration)
+                        <tr>
+                            <td class="event">{{ $registration->event_name }}</td>
+                            <td>{{ $registration->registration_date->format('d M Y') }}</td>
+                            <td>{{ $registration->student_id }}</td>
+                            <td class="info" title="{{ $registration->participant_info }}">{{ $registration->participant_info }}</td>
+                            <td><span class="badge badge-{{ $registration->status }}">{{ $registration->status }}</span></td>
+                            <td>
+                                @if ($registration->status === 'Pending')
+                                    <div class="actions">
+                                        <a href="{{ route('student.registrations.edit', $registration) }}" class="btn-sm btn-edit">Edit</a>
+                                        <form action="{{ route('student.registrations.destroy', $registration) }}" method="POST"
+                                              onsubmit="return confirm('Delete this registration?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-sm btn-delete">Delete</button>
+                                        </form>
+                                    </div>
+                                @else
+                                    <span class="locked">Locked</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+@endsection

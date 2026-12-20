@@ -1,56 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Update Registration | UniEvent</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f5f7fb; margin: 0; padding: 30px; color: #1f2937; }
-        .container { max-width: 560px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-        label { display: block; font-weight: bold; margin-top: 14px; margin-bottom: 6px; font-size: 14px; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
-        .error { color: #dc2626; font-size: 13px; margin-top: 4px; }
-        .note { background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 6px; font-size: 13px; }
-        .actions { margin-top: 20px; display: flex; gap: 10px; }
-        .btn { padding: 10px 16px; border-radius: 6px; border: none; cursor: pointer; text-decoration: none; font-size: 14px; }
-        .btn-primary { background: #1e3a8a; color: #fff; }
-        .btn-light { background: #e5e7eb; color: #111; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <h2>Update Registration</h2>
-    <p class="note">Status: <strong>{{ $registration->status }}</strong>. Only Pending registrations can be updated.</p>
+@extends('layouts.student')
 
-    <form action="{{ route('student.registrations.update', $registration) }}" method="POST">
-        @csrf
-        @method('PUT')
+@section('title', 'Update Registration')
 
-        <label for="event_id">Event</label>
-        <select name="event_id" id="event_id" required>
-            @foreach ($events as $event)
-                <option value="{{ $event->id }}" @selected(old('event_id', $registration->event_id) == $event->id)>
-                    {{ $event->event_name }} ({{ $event->event_date->format('d M Y') }})
-                </option>
-            @endforeach
-        </select>
-        @error('event_id') <div class="error">{{ $message }}</div> @enderror
+@push('styles')
+<style>
+    .status-note { display: inline-flex; align-items: center; gap: 8px; background: #fef3c7; color: #92400e; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-bottom: 24px; }
+    .btn-row { display: flex; gap: 12px; }
+    .btn-row .btn-submit { flex: 1; }
+    .btn-cancel { display: flex; align-items: center; justify-content: center; padding: 16px 28px; background: #f1f5f9; color: #334155; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 16px; }
+    .btn-cancel:hover { background: #e2e8f0; }
+</style>
+@endpush
 
-        <label for="participant_name">Participant Name</label>
-        <input type="text" name="participant_name" id="participant_name" maxlength="100" required
-               value="{{ old('participant_name', $registration->participant_name) }}">
-        @error('participant_name') <div class="error">{{ $message }}</div> @enderror
+@section('content')
+    <p class="eyebrow">Update Registration</p>
+    <h1 class="page-title">Edit Event Registration Record</h1>
+    <p class="page-sub">Only registrations with Pending status can be updated.</p>
 
-        <label for="participant_email">Participant Email</label>
-        <input type="email" name="participant_email" id="participant_email" maxlength="150" required
-               value="{{ old('participant_email', $registration->participant_email) }}">
-        @error('participant_email') <div class="error">{{ $message }}</div> @enderror
+    <div class="card">
+        <span class="status-note">Status: {{ $registration->status }}</span>
 
-        <div class="actions">
-            <button type="submit" class="btn btn-primary">Save Changes</button>
-            <a href="{{ route('student.registrations.index') }}" class="btn btn-light">Cancel</a>
-        </div>
-    </form>
-</div>
-</body>
-</html>
+        <form action="{{ route('student.registrations.update', $registration) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="field">
+                <label for="event_name">Event Name</label>
+                <input type="text" id="event_name" name="event_name" maxlength="150"
+                       placeholder="Enter event name"
+                       value="{{ old('event_name', $registration->event_name) }}" required>
+                @error('event_name') <div class="error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="registration_date">Registration Date</label>
+                    <input type="date" id="registration_date" name="registration_date"
+                           value="{{ old('registration_date', $registration->registration_date->toDateString()) }}" required>
+                    @error('registration_date') <div class="error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="student_id">Student ID</label>
+                    <input type="text" id="student_id" name="student_id" maxlength="20"
+                           placeholder="e.g. D20231106437"
+                           value="{{ old('student_id', $registration->student_id) }}" required>
+                    @error('student_id') <div class="error">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="participant_info">Participant Information</label>
+                <textarea id="participant_info" name="participant_info" maxlength="1000"
+                          placeholder="Include relevant details, preferences, dietary requirements..." required>{{ old('participant_info', $registration->participant_info) }}</textarea>
+                @error('participant_info') <div class="error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="btn-row">
+                <a href="{{ route('student.registrations.index') }}" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-submit">Save Changes</button>
+            </div>
+        </form>
+    </div>
+@endsection
