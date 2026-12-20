@@ -5,22 +5,18 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use App\Models\User;
-// Jika nama model event lain, tukar baris di bawah
-use App\Models\Event;
 
 class Increment2Test extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
-    public function tc_i2_01_guest_cannot_access_events_page()
+    public function test_tc_i2_01_guest_cannot_access_events_page(): void
     {
         $response = $this->get('/events');
         $response->assertRedirect('/login');
     }
 
-    /** @test */
-    public function tc_i2_02_student_can_view_events_list()
+    public function test_tc_i2_02_student_can_view_events_list(): void
     {
         $student = User::factory()->create([
             'role' => 'student',
@@ -30,16 +26,13 @@ class Increment2Test extends TestCase
         $response->assertStatus(200);
     }
 
-    /** @test */
-    public function tc_i2_03_student_can_register_for_an_event()
+    public function test_tc_i2_03_student_can_register_for_an_event(): void
     {
         $student = User::factory()->create([
             'role' => 'student',
         ]);
 
-        // Contoh URL pendaftaran — tukar ikut routes/web.php projek anda
         $response = $this->actingAs($student)->post('/events/1/register');
-
         $response->assertStatus(302);
     }
 }
