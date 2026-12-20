@@ -137,4 +137,17 @@ class Increment1Test extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;', false);
     }
+
+        public function test_TC_I1_14_wrong_password_while_logged_in_does_not_open_dashboard(): void
+    {
+        $admin = User::where('username', 'admin1')->first();
+
+        $this->actingAs($admin)
+            ->from('/login')
+            ->post('/login', ['username' => 'admin1', 'password' => 'Admin@1233', 'login_as' => 'admin'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['username' => 'Invalid username or password.']);
+
+        $this->assertGuest();
+    }
 }

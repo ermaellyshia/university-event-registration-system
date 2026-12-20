@@ -29,6 +29,12 @@ class AuthController extends Controller
             'login_as' => ['nullable', 'in:student,admin'],
         ]);
 
+        // Tamatkan sesi lama dulu, supaya cubaan login yang gagal
+        // tidak "jatuh" ke dashboard pengguna sebelumnya.
+        if (Auth::check()) {
+            Auth::logout();
+        }
+
         $credentials = $request->only('username', 'password');
         $remember = $request->boolean('remember');
 
