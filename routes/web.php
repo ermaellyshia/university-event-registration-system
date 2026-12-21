@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminRegistrationController;
 use App\Http\Controllers\AuthController;
@@ -51,4 +52,8 @@ Route::middleware(['auth', 'role:admin'])
         // Increment 3 - FR6: sejarah pendaftaran
         Route::get('/history', [AdminRegistrationController::class, 'history'])
             ->name('history');
+
+         // CR-03: laporan bulanan
+        Route::get('/reports/monthly', AdminReportController::class)
+            ->name('reports.monthly');
     });
