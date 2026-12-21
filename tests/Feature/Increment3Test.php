@@ -114,6 +114,7 @@ class Increment3Test extends TestCase
 
     public function test_tc_i3_07_admin_can_view_registration_history(): void
     {
+        
         $admin = $this->createAdmin();
 
         $response = $this->actingAs($admin)->get('/admin/history');
