@@ -2,9 +2,9 @@ name: Laravel Tests
 
 on:
   push:
-    branches: [ main, increment-2-registration, increment-3-approval ]
+    branches: [ '**' ]
   pull_request:
-    branches: [ main, increment-2-registration, increment-3-approval ]
+    branches: [ '**' ]
 
 jobs:
   laravel-tests:
