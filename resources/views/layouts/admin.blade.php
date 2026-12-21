@@ -93,6 +93,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
                 Registration History
             </a>
+            <a href="{{ route('admin.reports.monthly') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+                Monthly Report
+            </a>
         </nav>
 
         <form action="{{ route('logout') }}" method="POST" class="logout">
